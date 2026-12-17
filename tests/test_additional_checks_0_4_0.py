@@ -2189,3 +2189,73 @@ def test_statement_entity_identifier_scheme_known_valid_1():
     assert results["validation_errors_count"] == 0
     assert results["additional_fields_count"] == 0
     assert results["additional_checks_count"] == 0
+
+
+def _annotation_pointer_results(filename):
+    cove_temp_folder = tempfile.mkdtemp(
+        prefix="lib-cove-bods-tests-", dir=tempfile.gettempdir()
+    )
+    json_filename = os.path.join(
+        os.path.dirname(os.path.realpath(__file__)),
+        "fixtures",
+        "0.4",
+        "additional-checks",
+        filename,
+    )
+    return bods_json_output(cove_temp_folder, json_filename)
+
+
+def _pointer_warnings(results):
+    return [
+        check
+        for check in results["additional_checks"]
+        if check["type"] == "annotation_statement_pointer_target_invalid"
+    ]
+
+
+def test_annotation_pointer_invalid_on_person_statement():
+    results = _annotation_pointer_results(
+        "annotation_statement_pointer_target-person-invalid.json"
+    )
+
+    assert results["schema_version"] == "0.4"
+    assert results["validation_errors_count"] == 0
+    warnings = _pointer_warnings(results)
+    assert len(warnings) == 1
+    assert warnings[0]["statement"] == "019a93f1-e470-42e9-957b-03559861b2e2"
+    assert warnings[0]["pointer"] == "founder owns half the shares"
+
+
+def test_annotation_pointer_valid_on_person_statement():
+    results = _annotation_pointer_results(
+        "annotation_statement_pointer_target-person-valid.json"
+    )
+
+    assert results["schema_version"] == "0.4"
+    assert results["validation_errors_count"] == 0
+    assert _pointer_warnings(results) == []
+
+
+def test_annotation_pointer_invalid_on_relationship_statement():
+    results = _annotation_pointer_results(
+        "annotation_statement_pointer_target-relationship-invalid.json"
+    )
+
+    assert results["schema_version"] == "0.4"
+    assert results["validation_errors_count"] == 0
+    warnings = _pointer_warnings(results)
+    assert len(warnings) == 1
+    assert warnings[0]["statement"] == "fbfd0547-d0c6-4a00-b559-5c5e91c34f5c"
+    assert warnings[0]["pointer"] == "/recordDetails/notAField"
+
+
+def test_annotation_pointer_invalid_on_entity_statement():
+    results = _annotation_pointer_results(
+        "annotation_statement_pointer_target-entity-invalid.json"
+    )
+
+    assert results["schema_version"] == "0.4"
+    assert results["validation_errors_count"] == 0
+    warnings = _pointer_warnings(results)
+    assert len(warnings) == 1
+    assert warnings[0]["statement"] == "1dc0e987-5c57-4a1c-b3ad-61353b66a9b7"

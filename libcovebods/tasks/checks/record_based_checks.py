@@ -858,7 +858,7 @@ class CheckAnnotationStatementPointerTarget(AdditionalCheck):
     def does_apply_to_schema(lib_cove_bods_config, schema_object) -> bool:
         return schema_object.is_schema_version_equal_to_or_greater_than("0.4")
 
-    def check_entity_statement_first_pass(self, statement):
+    def check_statement_first_pass(self, statement):
         if "annotations" in statement and isinstance(statement["annotations"], list):
             for annotation in statement["annotations"]:
                 if "statementPointerTarget" in annotation:
